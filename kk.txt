@@ -1,0 +1,372 @@
+Listado de rutas de carpetas para el volumen Trabajo
+El número de serie del volumen es 7EBD-C040
+D:.
++---.github
+|   \---workflows
++---android
+|   +---app
+|   |   +---build
+|   |   \---src
+|   |       +---androidTest
+|   |       |   \---java
+|   |       |       \---com
+|   |       |           \---getcapacitor
+|   |       |               \---myapp
+|   |       +---main
+|   |       |   +---assets
+|   |       |   |   \---public
+|   |       |   |       +---css
+|   |       |   |       +---images
+|   |       |   |       +---js
+|   |       |   |       |   \---New folder
+|   |       |   |       \---pages
+|   |       |   |           \---New folder
+|   |       |   +---java
+|   |       |   |   \---com
+|   |       |   |       \---pos
+|   |       |   |           \---miapp
+|   |       |   \---res
+|   |       |       +---drawable
+|   |       |       +---drawable-land-hdpi
+|   |       |       +---drawable-land-mdpi
+|   |       |       +---drawable-land-xhdpi
+|   |       |       +---drawable-land-xxhdpi
+|   |       |       +---drawable-land-xxxhdpi
+|   |       |       +---drawable-port-hdpi
+|   |       |       +---drawable-port-mdpi
+|   |       |       +---drawable-port-xhdpi
+|   |       |       +---drawable-port-xxhdpi
+|   |       |       +---drawable-port-xxxhdpi
+|   |       |       +---drawable-v24
+|   |       |       +---layout
+|   |       |       +---mipmap-anydpi-v26
+|   |       |       +---mipmap-hdpi
+|   |       |       +---mipmap-mdpi
+|   |       |       +---mipmap-xhdpi
+|   |       |       +---mipmap-xxhdpi
+|   |       |       +---mipmap-xxxhdpi
+|   |       |       +---values
+|   |       |       \---xml
+|   |       \---test
+|   |           \---java
+|   |               \---com
+|   |                   \---getcapacitor
+|   |                       \---myapp
+|   +---capacitor-cordova-android-plugins
+|   |   \---src
+|   |       \---main
+|   |           +---java
+|   |           \---res
+|   \---gradle
+|       \---wrapper
++---node_modules
+|   +---.bin
+|   +---@capacitor
+|   |   +---android
+|   |   |   +---capacitor
+|   |   |   |   \---src
+|   |   |   |       \---main
+|   |   |   |           +---assets
+|   |   |   |           +---java
+|   |   |   |           |   \---com
+|   |   |   |           |       \---getcapacitor
+|   |   |   |           |           +---annotation
+|   |   |   |           |           +---plugin
+|   |   |   |           |           |   \---util
+|   |   |   |           |           \---util
+|   |   |   |           +---res
+|   |   |   |           |   +---layout
+|   |   |   |           |   \---values
+|   |   |   |           \---resources
+|   |   |   |               \---META-INF
+|   |   |   |                   \---com
+|   |   |   |                       \---capacitorjs
+|   |   |   |                           \---core
+|   |   |   \---capacitor-cordova
+|   |   |       \---src
+|   |   |           \---main
+|   |   |               +---java
+|   |   |               |   \---com
+|   |   |               |       \---getcapacitor
+|   |   |               |           \---cordova
+|   |   |               \---res
+|   |   |                   \---raw
+|   |   +---cli
+|   |   |   +---assets
+|   |   |   +---bin
+|   |   |   \---dist
+|   |   |       +---android
+|   |   |       +---ios
+|   |   |       +---run-context
+|   |   |       +---tasks
+|   |   |       \---util
+|   |   \---core
+|   |       +---dist
+|   |       \---types
+|   +---@ionic
+|   |   +---cli-framework-output
+|   |   |   \---dist
+|   |   +---utils-array
+|   |   |   \---dist
+|   |   +---utils-fs
+|   |   |   +---dist
+|   |   |   \---node_modules
+|   |   |       \---fs-extra
+|   |   |           \---lib
+|   |   |               +---copy
+|   |   |               +---copy-sync
+|   |   |               +---empty
+|   |   |               +---ensure
+|   |   |               +---fs
+|   |   |               +---json
+|   |   |               +---mkdirs
+|   |   |               +---move
+|   |   |               +---move-sync
+|   |   |               +---output
+|   |   |               +---path-exists
+|   |   |               +---remove
+|   |   |               \---util
+|   |   +---utils-object
+|   |   |   \---dist
+|   |   +---utils-process
+|   |   |   \---dist
+|   |   +---utils-stream
+|   |   |   \---dist
+|   |   +---utils-subprocess
+|   |   |   \---dist
+|   |   \---utils-terminal
+|   |       \---dist
+|   +---@isaacs
+|   |   \---nonrecursive-glob-match
+|   |       +---dist
+|   |       |   +---commonjs
+|   |       |   \---esm
+|   |       \---src
+|   +---@types
+|   |   +---fs-extra
+|   |   +---node
+|   |   |   +---assert
+|   |   |   +---dns
+|   |   |   +---fs
+|   |   |   +---inspector
+|   |   |   +---path
+|   |   |   +---readline
+|   |   |   +---stream
+|   |   |   +---test
+|   |   |   +---timers
+|   |   |   +---ts5.6
+|   |   |   |   \---compatibility
+|   |   |   +---ts5.7
+|   |   |   |   \---compatibility
+|   |   |   +---util
+|   |   |   +---web-globals
+|   |   |   \---zlib
+|   |   \---slice-ansi
+|   +---@xmldom
+|   |   \---xmldom
+|   |       \---lib
+|   +---agent-cli-detector
+|   |   \---dist
+|   +---ansi-regex
+|   +---ansi-styles
+|   +---astral-regex
+|   +---at-least-node
+|   +---balanced-match
+|   |   \---dist
+|   |       +---commonjs
+|   |       \---esm
+|   +---base64-js
+|   +---big-integer
+|   +---bplist-creator
+|   |   \---test
+|   +---bplist-parser
+|   +---brace-expansion
+|   |   \---dist
+|   |       +---commonjs
+|   |       \---esm
+|   +---buffer-crc32
+|   +---color-convert
+|   +---color-name
+|   +---commander
+|   |   +---lib
+|   |   \---typings
+|   +---cross-spawn
+|   |   \---lib
+|   |       \---util
+|   +---debug
+|   |   \---src
+|   +---define-lazy-prop
+|   +---elementtree
+|   |   +---lib
+|   |   |   \---parsers
+|   |   \---tests
+|   |       \---data
+|   +---emoji-regex
+|   |   \---es2015
+|   +---env-paths
+|   +---fd-slicer
+|   |   \---test
+|   +---fs-extra
+|   |   \---lib
+|   |       +---copy
+|   |       +---empty
+|   |       +---ensure
+|   |       +---fs
+|   |       +---json
+|   |       +---mkdirs
+|   |       +---move
+|   |       +---output-file
+|   |       +---path-exists
+|   |       +---remove
+|   |       \---util
+|   +---glob
+|   |   +---dist
+|   |   |   +---commonjs
+|   |   |   \---esm
+|   |   \---src
+|   +---graceful-fs
+|   +---inherits
+|   +---ini
+|   |   \---lib
+|   +---is-docker
+|   +---is-fullwidth-code-point
+|   +---is-wsl
+|   +---isexe
+|   |   \---test
+|   +---jsonfile
+|   +---kleur
+|   +---minimatch
+|   |   +---dist
+|   |   |   +---commonjs
+|   |   |   \---esm
+|   |   \---src
+|   +---ms
+|   +---native-run
+|   |   +---assets
+|   |   |   \---android
+|   |   |       \---skins
+|   |   |           +---nexus_5x
+|   |   |           +---pixel
+|   |   |           +---pixel_2
+|   |   |           \---pixel_3
+|   |   +---bin
+|   |   \---dist
+|   |       +---android
+|   |       |   \---utils
+|   |       |       \---sdk
+|   |       +---ios
+|   |       |   +---lib
+|   |       |   |   +---client
+|   |       |   |   \---protocol
+|   |       |   \---utils
+|   |       \---utils
+|   +---open
+|   +---package-json-from-dist
+|   |   \---dist
+|   |       +---commonjs
+|   |       \---esm
+|   +---path-key
+|   +---path-scurry
+|   |   +---dist
+|   |   |   +---commonjs
+|   |   |   \---esm
+|   |   \---src
+|   +---pend
+|   +---plist
+|   |   +---.github
+|   |   |   \---workflows
+|   |   +---dist
+|   |   +---examples
+|   |   |   \---browser
+|   |   \---lib
+|   +---prompts
+|   |   +---dist
+|   |   |   +---dateparts
+|   |   |   +---elements
+|   |   |   \---util
+|   |   +---lib
+|   |   |   +---dateparts
+|   |   |   +---elements
+|   |   |   \---util
+|   |   \---node_modules
+|   |       \---kleur
+|   +---readable-stream
+|   |   \---lib
+|   |       \---internal
+|   |           \---streams
+|   +---rimraf
+|   |   \---dist
+|   |       +---commonjs
+|   |       \---esm
+|   +---safe-buffer
+|   +---sax
+|   |   \---lib
+|   +---semver
+|   |   +---bin
+|   |   +---classes
+|   |   +---functions
+|   |   +---internal
+|   |   \---ranges
+|   +---shebang-command
+|   +---shebang-regex
+|   +---signal-exit
+|   +---simple-plist
+|   |   +---dist
+|   |   \---node_modules
+|   |       \---bplist-parser
+|   +---sisteransi
+|   |   \---src
+|   +---slice-ansi
+|   +---split2
+|   +---stream-buffers
+|   |   +---coverage
+|   |   |   \---lcov-report
+|   |   |       \---lib
+|   |   \---lib
+|   +---string-width
+|   +---string_decoder
+|   |   \---lib
+|   +---strip-ansi
+|   +---tar
+|   |   +---dist
+|   |   |   +---commonjs
+|   |   |   |   \---server
+|   |   |   \---esm
+|   |   |       \---server
+|   |   \---src
+|   |       \---server
+|   +---through2
+|   +---tree-kill
+|   +---tslib
+|   |   \---modules
+|   +---undici-types
+|   +---universalify
+|   +---untildify
+|   +---util-deprecate
+|   +---which
+|   |   \---bin
+|   +---wrap-ansi
+|   +---xcode
+|   |   +---bin
+|   |   \---lib
+|   |       \---parser
+|   +---xml2js
+|   |   +---lib
+|   |   \---node_modules
+|   |       \---xmlbuilder
+|   |           +---lib
+|   |           \---typings
+|   +---xmlbuilder
+|   |   +---.vscode
+|   |   +---lib
+|   |   +---perf
+|   |   |   \---basic
+|   |   \---typings
+|   \---yauzl
+\---www
+    +---css
+    +---images
+    +---js
+    |   \---New folder
+    \---pages
+        \---New folder

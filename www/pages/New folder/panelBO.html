@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Ejecutivo · BackOffice POS</title>
+  <script>
+    try {
+      const t = localStorage.getItem('pos-tema');
+      if (t === 'oscuro' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #0f172a;
+      --muted: rgba(15, 23, 42, 0.65);
+      --marca: #326d9a;
+      --acento: #c25a21;
+      --green: #15803d;
+      --red: #b91c1c;
+      --amber: #b45309;
+      --glass-blur: 18px;
+      --glass-bg: rgba(255, 255, 255, 0.56);
+      --glass-bg-strong: rgba(255, 255, 255, 0.78);
+      --glass-tile-bg: rgba(255, 255, 255, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.75);
+      --glass-edge-top: rgba(255, 255, 255, 0.95);
+      --glass-shadow: 0 12px 34px -14px rgba(30, 50, 110, 0.32), 0 2px 6px rgba(30, 50, 110, 0.06);
+      --divider: rgba(15, 23, 42, 0.08);
+    }
+
+    html.dark {
+      color-scheme: dark;
+      --ink: #f1f5f9;
+      --muted: rgba(226, 232, 240, 0.72);
+      --marca: #6aa8d8;
+      --acento: #ef8c52;
+      --green: #4ade80;
+      --red: #f87171;
+      --amber: #fbbf24;
+      --glass-bg: rgba(30, 41, 59, 0.52);
+      --glass-bg-strong: rgba(30, 41, 59, 0.82);
+      --glass-tile-bg: rgba(51, 65, 85, 0.55);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-edge-top: rgba(255, 255, 255, 0.28);
+      --glass-shadow: 0 14px 38px -14px rgba(0, 0, 0, 0.65), 0 2px 6px rgba(0, 0, 0, 0.25);
+      --divider: rgba(255, 255, 255, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background-color: #eaf0fb;
+      background-image:
+        radial-gradient(1100px 650px at 8% 6%, rgba(147, 197, 253, 0.65), transparent 62%),
+        radial-gradient(900px 620px at 94% 10%, rgba(216, 180, 254, 0.50), transparent 58%),
+        radial-gradient(1000px 700px at 86% 98%, rgba(253, 186, 116, 0.42), transparent 58%),
+        radial-gradient(900px 640px at 4% 96%, rgba(134, 239, 172, 0.40), transparent 58%);
+      background-attachment: fixed;
+      min-height: 100dvh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html.dark body {
+      background-color: #0b1220;
+      background-image:
+        radial-gradient(1100px 650px at 8% 6%, rgba(59, 130, 246, 0.28), transparent 62%),
+        radial-gradient(900px 620px at 94% 10%, rgba(168, 85, 247, 0.24), transparent 58%),
+        radial-gradient(1000px 700px at 86% 98%, rgba(244, 114, 32, 0.16), transparent 58%),
+        radial-gradient(900px 640px at 4% 96%, rgba(20, 184, 166, 0.20), transparent 58%);
+    }
+
+    .container {
+      width: min(76rem, calc(100% - 1.5rem));
+      margin-inline: auto;
+      padding-bottom: 2.5rem;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); }
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-amber { color: var(--amber); }
+
+    /* Navbar superior */
+    .glass-navbar {
+      position: sticky;
+      top: 0.75rem;
+      z-index: 20;
+      margin-top: 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.55rem 0.75rem 0.55rem 1.25rem;
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(calc(var(--glass-blur) * 1.4)) saturate(1.8);
+      -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.4)) saturate(1.8);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-edge-top), var(--glass-shadow);
+      border-radius: 9999px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 2.35rem;
+      height: 2.35rem;
+      border-radius: 0.75rem;
+      background: linear-gradient(135deg, var(--marca), #1e4b6e);
+      color: #fff;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      box-shadow: 0 6px 14px -4px rgba(50, 109, 154, 0.6);
+    }
+
+    .brand-title { font-size: 1.15rem; font-weight: 800; color: var(--marca); letter-spacing: -0.02em; }
+    .brand-sub { font-size: 0.75rem; font-weight: 600; color: var(--acento); display: block; line-height: 1.1; }
+
+    .btn {
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 2.5rem;
+      padding: 0 1rem;
+      border-radius: 9999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-tile-bg);
+      color: var(--ink);
+      transition: transform 0.12s, background-color 0.15s;
+    }
+    .btn:hover { filter: brightness(1.05); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: #111827;
+      color: #fff;
+      border-color: rgba(255,255,255,0.2);
+    }
+    html.dark .btn-primary { background: #e2e8f0; color: #0b1220; }
+
+    /* Cabecera y selector de periodo */
+    .hero-header {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .hero-header h1 { font-size: 1.85rem; font-weight: 800; letter-spacing: -0.025em; }
+
+    .chips { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .chip {
+      cursor: pointer;
+      min-height: 2.4rem;
+      padding: 0 1rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-tile-bg);
+      color: var(--ink);
+      transition: all 0.15s;
+    }
+    .chip.active {
+      background: #111827;
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 8px 18px -8px rgba(15, 23, 42, 0.65);
+    }
+    html.dark .chip.active { background: #e2e8f0; color: #0b1220; }
+
+    /* Tarjetas Glass */
+    .glass-card {
+      margin-top: 1.25rem;
+      padding: 1.35rem;
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur)) saturate(1.7);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.7);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-edge-top), var(--glass-shadow);
+      border-radius: 1.5rem;
+    }
+
+    .glass-tile {
+      padding: 1.15rem;
+      background: var(--glass-tile-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-edge-top), 0 8px 22px -14px rgba(30, 50, 110, 0.35);
+      border-radius: 1.25rem;
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+    }
+    .card-head h2 { font-size: 1.125rem; font-weight: 700; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-tile-bg);
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+
+    @media (min-width: 768px) {
+      .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .glass-card { padding: 1.5rem; }
+    }
+    @media (min-width: 1024px) {
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .kpi-label { font-size: 0.875rem; font-weight: 500; color: var(--muted); }
+    .kpi-value { font-size: 1.55rem; font-weight: 800; margin-top: 0.2rem; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 0.15rem; }
+
+    /* Barras de progreso */
+    .progress-track {
+      height: 0.5rem;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+      margin-top: 0.35rem;
+    }
+    .progress-bar { height: 100%; border-radius: 9999px; transition: width 0.35s ease; }
+
+    .stacked-bar {
+      display: flex;
+      height: 1.15rem;
+      border-radius: 9999px;
+      overflow: hidden;
+      background: rgba(148, 163, 184, 0.2);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 0.6rem;
+      height: 0.6rem;
+      border-radius: 9999px;
+      margin-right: 0.35rem;
+    }
+
+    /* Tablas */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th {
+      padding: 0.55rem 0.65rem 0.55rem 0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border-bottom: 2px solid var(--divider);
+      color: var(--muted);
+    }
+    td {
+      padding: 0.65rem 0.65rem 0.65rem 0;
+      border-bottom: 1px solid var(--divider);
+      font-size: 0.92rem;
+    }
+    tr:last-child td { border-bottom: none; }
+    .text-right { text-align: right; }
+
+    .list-divide li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid var(--divider);
+      font-size: 0.92rem;
+    }
+    .list-divide li:last-child { border-bottom: none; }
+
+    .chart-box-lg { position: relative; height: 270px; width: 100%; }
+    .chart-box-md { position: relative; height: 215px; width: 100%; }
+
+    .site-footer {
+      margin-top: 2.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--divider);
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- NAVBAR -->
+    <header class="glass-navbar">
+      <div class="brand">
+        <div class="brand-badge">POS</div>
+        <div>
+          <span class="brand-title">SmartBiz POS</span>
+          <span class="brand-sub">BackOffice · Panel Ejecutivo</span>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+        <button id="btnLoadDemoData" class="btn" type="button" title="Generar ventas de ejemplo si la BD está vacía">
+          Cargar demo ventas
+        </button>
+        <button id="btnRefresh" class="btn" type="button">↻ Actualizar</button>
+        <button id="btnTheme" class="btn" type="button" aria-label="Cambiar tema">🌓</button>
+        <a href="inicio.html" class="btn btn-primary">Inicio</a>
+      </div>
+    </header>
+
+    <!-- ENCABEZADO Y FILTRO DE PERIODO -->
+    <div class="hero-header">
+      <div>
+        <h1 id="businessName">Resumen del Negocio</h1>
+        <p class="muted" id="lastSyncInfo">Sincronización local al día</p>
+      </div>
+
+      <div class="chips" role="tablist" aria-label="Periodo">
+        <button class="chip" data-days="7" type="button">7 días</button>
+        <button class="chip active" data-days="30" type="button">30 días</button>
+        <button class="chip" data-days="90" type="button">90 días</button>
+      </div>
+    </div>
+
+    <!-- BLOQUE HOY -->
+    <section class="glass-card">
+      <div class="card-head">
+        <h2 id="todayTitle">Hoy</h2>
+        <span class="pill" id="pendingSyncBadge">● 0 tickets pendientes de sync</span>
+      </div>
+      <div class="grid-4">
+        <div class="glass-tile">
+          <p class="kpi-label">Ventas hoy</p>
+          <p class="kpi-value num" id="kpiTodayCount">0</p>
+          <p class="kpi-sub" id="kpiTodayVoided">0 anuladas</p>
+        </div>
+        <div class="glass-tile">
+          <p class="kpi-label">Total vendido hoy</p>
+          <p class="kpi-value num" id="kpiTodaySales">$0.00</p>
+          <p class="kpi-sub" id="kpiTodayDiscount">Descuentos: $0.00</p>
+        </div>
+        <div class="glass-tile">
+          <p class="kpi-label">Ganancia bruta hoy</p>
+          <p class="kpi-value num text-green" id="kpiTodayProfit">$0.00</p>
+          <p class="kpi-sub" id="kpiTodayMargin">Margen: 0%</p>
+        </div>
+        <div class="glass-tile">
+          <p class="kpi-label">Predepósitos clientes</p>
+          <p class="kpi-value num" id="kpiClientPrepaid">$0.00</p>
+          <p class="kpi-sub" id="kpiClientCredit">Crédito habilitado: 0 clientes</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPIS DEL PERIODO -->
+    <div class="grid-4" style="margin-top:1.25rem;">
+      <div class="glass-tile">
+        <p class="kpi-label" id="lblPeriodSales">Ventas · 30 días</p>
+        <p class="kpi-value num" id="kpiPeriodSales">$0.00</p>
+        <p class="kpi-sub" id="kpiPeriodCount">0 ventas</p>
+      </div>
+      <div class="glass-tile">
+        <p class="kpi-label">Ganancia bruta</p>
+        <p class="kpi-value num text-green" id="kpiPeriodProfit">$0.00</p>
+        <p class="kpi-sub" id="kpiPeriodCost">Costo mercancía: $0.00</p>
+      </div>
+      <div class="glass-tile">
+        <p class="kpi-label">Ticket promedio</p>
+        <p class="kpi-value num" id="kpiAvgTicket">$0.00</p>
+        <p class="kpi-sub">por venta cobrada</p>
+      </div>
+      <div class="glass-tile">
+        <p class="kpi-label">Tasa de cambio ref.</p>
+        <p class="kpi-value num" id="kpiLastRate">1.00</p>
+        <p class="kpi-sub" id="kpiCurrenciesCount">Moneda base: USD</p>
+      </div>
+    </div>
+
+    <!-- GRÁFICO PRINCIPAL: VENTAS Y GANANCIA POR DÍA -->
+    <section class="glass-card">
+      <div class="card-head">
+        <h2>Ventas y ganancia por día</h2>
+        <div style="display:flex; gap:1rem; font-size:0.85rem;">
+          <span><i class="dot" style="background:#326d9a;"></i>Ventas</span>
+          <span><i class="dot" style="background:#16a34a;"></i>Ganancia bruta</span>
+        </div>
+      </div>
+      <div class="chart-box-lg">
+        <canvas id="chartDaily"></canvas>
+      </div>
+    </section>
+
+    <!-- MÉTODOS DE PAGO Y MONEDAS -->
+    <div class="grid-2">
+      <section class="glass-card">
+        <div class="card-head">
+          <h2>Cobros por método de pago</h2>
+          <span class="pill" id="paymentsTotalBadge">$0.00 base</span>
+        </div>
+        <div class="stacked-bar" id="paymentStackedBar"></div>
+        <div class="grid-2" style="margin-top:1rem; gap:0.75rem;" id="paymentMethodsList"></div>
+      </section>
+
+      <section class="glass-card">
+        <div class="card-head">
+          <h2>Distribución por moneda (ticket_pagos)</h2>
+          <span class="pill">Multimoneda</span>
+        </div>
+        <ul class="list-divide" id="currenciesBreakdown"></ul>
+      </section>
+    </div>
+
+    <!-- HORAS PICO Y DÍAS DE LA SEMANA -->
+    <div class="grid-2">
+      <section class="glass-card">
+        <div class="card-head">
+          <h2>¿A qué hora se vende más?</h2>
+        </div>
+        <div class="chart-box-md">
+          <canvas id="chartHours"></canvas>
+        </div>
+      </section>
+
+      <section class="glass-card">
+        <div class="card-head">
+          <h2>¿Qué días se vende más?</h2>
+        </div>
+        <div class="chart-box-md">
+          <canvas id="chartWeekdays"></canvas>
+        </div>
+      </section>
+    </div>
+
+    <!-- TOP PRODUCTOS MÁS VENDIDOS -->
+    <section class="glass-card">
+      <div class="card-head">
+        <h2>Productos más vendidos</h2>
+        <span class="pill" id="topProductsSubtitle">Top 10 por ingresos</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th class="text-right">Cantidad</th>
+              <th class="text-right">Ingresos</th>
+              <th class="text-right">Ganancia</th>
+            </tr>
+          </thead>
+          <tbody id="topProductsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- INVENTARIO Y ÚLTIMAS VENTAS / CAJEROS -->
+    <div class="grid-2">
+      <section class="glass-card">
+        <div class="card-head">
+          <h2>Inventario (productos con stock)</h2>
+          <a href="productos.html" class="pill">Gestionar →</a>
+        </div>
+        <div class="grid-3">
+          <div class="glass-tile">
+            <p class="kpi-label">Con stock</p>
+            <p class="kpi-value num" id="invTotalCount">0</p>
+          </div>
+          <div class="glass-tile">
+            <p class="kpi-label">Agotados</p>
+            <p class="kpi-value num text-red" id="invOutCount">0</p>
+          </div>
+          <div class="glass-tile">
+            <p class="kpi-label">Stock bajo</p>
+            <p class="kpi-value num text-amber" id="invLowCount">0</p>
+          </div>
+        </div>
+        <p class="muted" style="margin-top:0.85rem; font-size:0.86rem;" id="invValuation">
+          Valor del inventario: <b class="num">$0.00</b> a costo · <b class="num">$0.00</b> a precio de venta.
+        </p>
+        <ul class="list-divide" style="margin-top:0.75rem;" id="invAlertsList"></ul>
+      </section>
+
+      <section class="glass-card">
+        <div class="card-head">
+          <h2>Resumen diario reciente</h2>
+          <span class="pill">Últimos días con movimiento</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th class="text-right">Tickets</th>
+                <th class="text-right">Ventas</th>
+                <th class="text-right">Ganancia</th>
+              </tr>
+            </thead>
+            <tbody id="recentDaysBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <footer class="site-footer">
+      © 2026 SmartBiz POS, todos los derechos reservados.
+    </footer>
+  </div>
+
+  <script src="../js/sqliteDb.js"></script>
+  <script src="../js/dashboard.js"></script>
+</body>
+</html>

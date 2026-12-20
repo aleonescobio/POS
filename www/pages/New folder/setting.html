@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Setting · SmartBiz POS</title>
+  <script>
+    try {
+      const t = localStorage.getItem('pos-tema');
+      if (t === 'oscuro' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #0f172a;
+      --muted: rgba(15, 23, 42, 0.62);
+      --marca: #2563a6;
+      --acento: #c25a21;
+      --glass-blur: 18px;
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-bg-strong: rgba(255, 255, 255, 0.86);
+      --glass-tile-bg: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-edge-top: rgba(255, 255, 255, 0.98);
+      --glass-shadow: 0 12px 32px -14px rgba(30, 50, 110, 0.24), 0 2px 6px rgba(30, 50, 110, 0.05);
+      --divider: rgba(15, 23, 42, 0.08);
+    }
+
+    html.dark {
+      color-scheme: dark;
+      --ink: #f1f5f9;
+      --muted: rgba(226, 232, 240, 0.7);
+      --marca: #60a5fa;
+      --acento: #ef8c52;
+      --glass-bg: rgba(30, 41, 59, 0.58);
+      --glass-bg-strong: rgba(30, 41, 59, 0.85);
+      --glass-tile-bg: rgba(30, 41, 59, 0.76);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-edge-top: rgba(255, 255, 255, 0.25);
+      --glass-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.25);
+      --divider: rgba(255, 255, 255, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background-color: #e9effb;
+      background-image:
+        radial-gradient(1100px 650px at 8% 6%, rgba(147, 197, 253, 0.65), transparent 62%),
+        radial-gradient(900px 620px at 94% 10%, rgba(216, 180, 254, 0.48), transparent 58%),
+        radial-gradient(1000px 700px at 86% 98%, rgba(253, 186, 116, 0.35), transparent 58%),
+        radial-gradient(900px 640px at 4% 96%, rgba(134, 239, 172, 0.35), transparent 58%);
+      background-attachment: fixed;
+      min-height: 100dvh;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html.dark body {
+      background-color: #0b1220;
+      background-image:
+        radial-gradient(1100px 650px at 8% 6%, rgba(59, 130, 246, 0.26), transparent 62%),
+        radial-gradient(900px 620px at 94% 10%, rgba(168, 85, 247, 0.22), transparent 58%),
+        radial-gradient(1000px 700px at 86% 98%, rgba(244, 114, 32, 0.14), transparent 58%),
+        radial-gradient(900px 640px at 4% 96%, rgba(20, 184, 166, 0.18), transparent 58%);
+    }
+
+    .container {
+      width: min(78rem, calc(100% - 1.5rem));
+      margin-inline: auto;
+      padding-bottom: 2.5rem;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); }
+
+    /* Top banner */
+    .glass-navbar {
+      position: sticky;
+      top: 0.75rem;
+      z-index: 20;
+      margin-top: 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.55rem 0.75rem 0.55rem 1.15rem;
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(calc(var(--glass-blur) * 1.4)) saturate(1.8);
+      -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.4)) saturate(1.8);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-edge-top), var(--glass-shadow);
+      border-radius: 9999px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 2.35rem;
+      height: 2.35rem;
+      border-radius: 0.75rem;
+      background: linear-gradient(135deg, #2563a6, #1d4ed8);
+      color: #fff;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 0.92rem;
+      box-shadow: 0 6px 14px -4px rgba(37, 99, 166, 0.55);
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--marca);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--acento);
+      display: block;
+      line-height: 1.15;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 2.4rem;
+      padding: 0 1rem;
+      border-radius: 9999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-tile-bg);
+      color: var(--ink);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn:hover { filter: brightness(1.04); }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    html.dark .btn-primary {
+      background: #e2e8f0;
+      color: #0b1220;
+    }
+
+    .role-select {
+      min-height: 2.4rem;
+      padding: 0 0.8rem;
+      border-radius: 9999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-tile-bg);
+      color: var(--ink);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Contenedor principal */
+    .setting-shell {
+      margin-top: 1.35rem;
+      padding: 1.35rem;
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur)) saturate(1.7);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.7);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-edge-top), var(--glass-shadow);
+      border-radius: 1.65rem;
+    }
+
+    .setting-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 1.15rem;
+    }
+
+    @media (min-width: 640px) {
+      .setting-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 1024px) {
+      .setting-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    /* Tarjeta completa como botón 3D */
+    .module-card {
+      position: relative;
+      min-height: 156px;
+      padding: 1.25rem 1.3rem;
+      border-radius: 1.35rem;
+      background: var(--glass-tile-bg);
+      color: var(--ink);
+      text-decoration: none;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      box-shadow:
+        0 4px 0 rgba(15, 23, 42, 0.12),
+        0 10px 20px -10px rgba(30, 50, 110, 0.28),
+        inset 0 1px 0 var(--glass-edge-top);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+      transform: translateY(0);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    html.dark .module-card {
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 4px 0 rgba(0, 0, 0, 0.5),
+        0 12px 24px -10px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 var(--glass-edge-top);
+    }
+
+    a.module-card {
+      cursor: pointer;
+    }
+
+    a.module-card:hover {
+      transform: translateY(-4px);
+      background: #ffffff;
+      border-color: var(--marca);
+      box-shadow:
+        0 7px 0 rgba(37, 99, 166, 0.28),
+        0 18px 30px -10px rgba(37, 99, 166, 0.35),
+        inset 0 1px 0 #ffffff;
+    }
+
+    html.dark a.module-card:hover {
+      background: rgba(30, 41, 59, 0.94);
+      border-color: var(--marca);
+      box-shadow:
+        0 7px 0 rgba(0, 0, 0, 0.72),
+        0 18px 32px -10px rgba(96, 165, 250, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    a.module-card:active {
+      transform: translateY(2px);
+      box-shadow:
+        0 1px 0 rgba(37, 99, 166, 0.25),
+        0 4px 10px -4px rgba(15, 23, 42, 0.25);
+    }
+
+    .module-card.is-restricted {
+      opacity: 0.62;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .module-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .module-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    a.module-card:hover .module-title {
+      color: var(--marca);
+    }
+
+    .module-icon {
+      width: 2rem;
+      height: 2rem;
+      color: var(--ink);
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      transition: color 0.16s ease, transform 0.16s ease;
+    }
+
+    a.module-card:hover .module-icon {
+      color: var(--marca);
+      transform: scale(1.08);
+    }
+
+    .module-icon svg {
+      width: 1.65rem;
+      height: 1.65rem;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .module-count {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .module-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 0.25rem;
+    }
+
+    .module-sub {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .action-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+      transition: color 0.16s ease;
+    }
+
+    a.module-card:hover .action-label {
+      color: var(--marca);
+    }
+
+    .locked-tag {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .site-footer {
+      margin-top: 2.25rem;
+      padding-top: 1.1rem;
+      border-top: 1px solid var(--divider);
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="glass-navbar">
+      <div class="brand">
+        <div class="brand-badge">POS</div>
+        <div>
+          <span class="brand-title">SmartBiz POS</span>
+          <span class="brand-sub">Setting</span>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <select id="roleSelector" class="role-select" title="Simular rol activo del usuario">
+          <option value="ADMIN">Rol: ADMIN</option>
+          <option value="MANAGER">Rol: MANAGER</option>
+          <option value="CASHIER">Rol: CASHIER</option>
+        </select>
+        <button id="btnRefresh" class="btn" type="button">↻ Actualizar</button>
+        <button id="btnTheme" class="btn" type="button" aria-label="Cambiar tema">🌓</button>
+        <a href="inicio.html" class="btn btn-primary">⌂ Inicio</a>
+      </div>
+    </header>
+
+    <main class="setting-shell">
+      <div id="settingGrid" class="setting-grid"></div>
+    </main>
+
+    <footer class="site-footer">
+      © 2026 SmartBiz POS, todos los derechos reservados.
+    </footer>
+  </div>
+
+  <script src="../js/sqliteDb.js"></script>
+  <script src="../js/setting.js"></script>
+</body>
+</html>

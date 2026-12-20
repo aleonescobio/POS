@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iniciar sesión · SmartBiz POS</title>
+  <script>
+    try {
+      const t = localStorage.getItem('pos-tema');
+      if (t === 'oscuro' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #0f172a;
+      --muted: rgba(15, 23, 42, 0.64);
+      --marca: #2563a6;
+      --acento: #c25a21;
+      --green: #15803d;
+      --red: #b91c1c;
+      --glass-blur: 18px;
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-tile-bg: rgba(255, 255, 255, 0.92);
+      --glass-border: rgba(255, 255, 255, 0.9);
+      --glass-edge-top: rgba(255, 255, 255, 0.98);
+      --glass-shadow: 0 18px 42px -16px rgba(30, 50, 110, 0.28), 0 4px 12px rgba(30, 50, 110, 0.06);
+      --divider: rgba(15, 23, 42, 0.12);
+    }
+
+    html.dark {
+      color-scheme: dark;
+      --ink: #f1f5f9;
+      --muted: rgba(226, 232, 240, 0.72);
+      --marca: #60a5fa;
+      --acento: #ef8c52;
+      --green: #4ade80;
+      --red: #f87171;
+      --glass-bg: rgba(30, 41, 59, 0.72);
+      --glass-tile-bg: rgba(30, 41, 59, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.15);
+      --glass-edge-top: rgba(255, 255, 255, 0.25);
+      --glass-shadow: 0 20px 46px -16px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.3);
+      --divider: rgba(255, 255, 255, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background-color: #e9effb;
+      background-image:
+        radial-gradient(1100px 650px at 8% 6%, rgba(147, 197, 253, 0.68), transparent 62%),
+        radial-gradient(900px 620px at 94% 10%, rgba(216, 180, 254, 0.5), transparent 58%),
+        radial-gradient(1000px 700px at 86% 98%, rgba(253, 186, 116, 0.38), transparent 58%),
+        radial-gradient(900px 640px at 4% 96%, rgba(134, 239, 172, 0.38), transparent 58%);
+      background-attachment: fixed;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+    }
+
+    html.dark body {
+      background-color: #0b1220;
+      background-image:
+        radial-gradient(1100px 650px at 8% 6%, rgba(59, 130, 246, 0.28), transparent 62%),
+        radial-gradient(900px 620px at 94% 10%, rgba(168, 85, 247, 0.24), transparent 58%),
+        radial-gradient(1000px 700px at 86% 98%, rgba(244, 114, 32, 0.16), transparent 58%),
+        radial-gradient(900px 640px at 4% 96%, rgba(20, 184, 166, 0.2), transparent 58%);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 410px;
+      padding: 1.35rem 1.6rem 1.25rem;
+      border-radius: 1.8rem;
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur)) saturate(1.7);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.7);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-edge-top), var(--glass-shadow);
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      position: relative;
+    }
+
+    .brand-logo {
+      font-size: 2.05rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      text-align: center;
+      color: var(--ink);
+      line-height: 1.08;
+    }
+
+    .icon-btn {
+      position: absolute;
+      right: 0;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 9999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-tile-bg);
+      color: var(--ink);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      transition: transform 0.1s ease, filter 0.12s ease;
+    }
+
+    .icon-btn:hover { filter: brightness(1.05); }
+    .icon-btn:active { transform: scale(0.95); }
+
+    .brand-tag {
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--acento);
+      margin-top: 0.22rem;
+      margin-bottom: 1rem;
+    }
+
+    .user-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 0.68rem;
+    }
+
+    .user-row label {
+      font-size: 1.02rem;
+      font-weight: 600;
+    }
+
+    .ctrl {
+      width: 100%;
+      min-height: 2.5rem;
+      padding: 0 0.85rem;
+      border-radius: 0.75rem;
+      border: 1.5px solid var(--divider);
+      background: var(--glass-tile-bg);
+      color: var(--ink);
+      font-size: 0.96rem;
+      font-family: inherit;
+    }
+
+    .mode-switch {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .mode-btn {
+      border: 1px solid var(--divider);
+      background: var(--glass-tile-bg);
+      color: var(--ink);
+      padding: 0.34rem 0.9rem;
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-btn.is-active {
+      background: var(--marca);
+      color: #fff;
+      border-color: var(--marca);
+    }
+
+    .pin-caption {
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 0.55rem;
+    }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+    }
+
+    .pin-dot {
+      width: 0.72rem;
+      height: 0.72rem;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.45);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    .pin-dot.is-filled {
+      background: var(--marca);
+      transform: scale(1.15);
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    .key-btn {
+      min-height: 3.05rem;
+      border-radius: 0.95rem;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-tile-bg);
+      color: var(--ink);
+      font-size: 1.18rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px -6px rgba(15, 23, 42, 0.22);
+      transition: transform 0.1s ease, filter 0.12s ease;
+    }
+
+    .key-btn:hover:not(:disabled) { filter: brightness(1.04); }
+    .key-btn:active:not(:disabled) { transform: scale(0.96); }
+    .key-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .key-secondary {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .key-enter {
+      background: #646b77;
+      color: #fff;
+      border-color: transparent;
+      font-size: 0.98rem;
+    }
+
+    .status-msg {
+      margin-top: 0.85rem;
+      min-height: 1.25rem;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--red);
+    }
+
+    .status-msg.is-ok { color: var(--green); }
+
+    .login-footer {
+      margin-top: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.84rem;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--marca);
+      text-decoration: underline;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="login-card">
+    <div class="brand-header">
+      <h1 class="brand-logo">SmartBiz POS</h1>
+      <button id="btnTheme" class="icon-btn" type="button" aria-label="Cambiar tema">🌓</button>
+    </div>
+    <p class="brand-tag">Control de ventas y stock para tu negocio</p>
+
+    <div class="user-row">
+      <label for="loginAlias">usuario:</label>
+      <input id="loginAlias" class="ctrl" type="text" list="aliasSuggestions" autocomplete="username" placeholder="Ej. admin, lgomez, cajero_x1" />
+      <datalist id="aliasSuggestions"></datalist>
+    </div>
+
+    <div class="mode-switch" role="tablist" aria-label="Método de acceso">
+      <button id="tabPin" class="mode-btn is-active" type="button" role="tab" aria-selected="true">PIN numérico</button>
+      <button id="tabPassword" class="mode-btn" type="button" role="tab" aria-selected="false">Clave / contraseña</button>
+    </div>
+
+    <div id="pinSection">
+      <p class="pin-caption">Escribe tu PIN</p>
+      <div class="pin-dots" aria-hidden="true">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+
+      <div class="keypad" id="keypad">
+        <button class="key-btn" type="button" data-digit="1">1</button>
+        <button class="key-btn" type="button" data-digit="2">2</button>
+        <button class="key-btn" type="button" data-digit="3">3</button>
+        <button class="key-btn" type="button" data-digit="4">4</button>
+        <button class="key-btn" type="button" data-digit="5">5</button>
+        <button class="key-btn" type="button" data-digit="6">6</button>
+        <button class="key-btn" type="button" data-digit="7">7</button>
+        <button class="key-btn" type="button" data-digit="8">8</button>
+        <button class="key-btn" type="button" data-digit="9">9</button>
+        <button class="key-btn key-secondary" type="button" id="btnClearPin">Borrar</button>
+        <button class="key-btn" type="button" data-digit="0">0</button>
+        <button class="key-btn key-enter" type="button" id="btnSubmitPin">Entrar</button>
+      </div>
+    </div>
+
+    <form id="passwordSection" style="display:none;">
+      <div class="user-row" style="grid-template-columns: 1fr;">
+        <input id="loginPassword" class="ctrl" type="password" autocomplete="current-password" placeholder="Escribe tu clave o PIN" />
+      </div>
+      <button class="key-btn key-enter" style="width:100%;" type="submit" id="btnSubmitPassword">Entrar</button>
+    </form>
+
+    <div id="loginStatus" class="status-msg" role="alert" aria-live="polite"></div>
+
+    <div class="login-footer">
+      <a href="inicio.html" class="link-btn">Atrás</a>
+      <button id="btnResetLock" class="link-btn" type="button" style="display:none;">Desbloquear demo</button>
+    </div>
+  </main>
+
+  <script src="../js/data-service.js"></script>
+  <script src="../js/demo-seed.js"></script>
+  <script src="../js/login.js"></script>
+</body>
+</html>

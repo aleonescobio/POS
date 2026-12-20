@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Productos - POS</title>
+  <link rel="stylesheet" href="../css/pos.css" />
+</head>
+<body>
+  <div class="layout">
+    <div id="sidebarHost"></div>
+
+    <main class="main">
+      <header class="topbar">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <strong>Productos</strong>
+          <span id="productsCount" class="pill">0 productos</span>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button id="btnManageCategories" class="btn" type="button">Categorías</button>
+          <button id="btnImportCsv" class="btn" type="button">Importar CSV</button>
+          <input id="csvFileInput" type="file" accept=".csv,text/csv" style="display:none;" />
+          <button id="btnExportCsv" class="btn" type="button">Exportar CSV</button>
+          <button id="btnNewProduct" class="btn btn-primary" type="button">+ Nuevo producto</button>
+        </div>
+      </header>
+
+      <section class="page-content">
+        <div class="toolbar-row">
+          <div class="filters-group">
+            <input id="filterSearch" class="input-ctrl" style="min-width:240px; flex:1;" type="text" placeholder="Buscar por nombre o código..." />
+            <select id="filterCategory" class="input-ctrl"></select>
+            <select id="filterStatus" class="input-ctrl">
+              <option value="ACTIVE">Mostrar: Activos</option>
+              <option value="INACTIVE">Mostrar: Inactivos</option>
+              <option value="ALL">Mostrar: Todos</option>
+              <option value="SUPPLIES">Mostrar: Solo insumos</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th>Costo</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="productsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL NUEVO / EDITAR PRODUCTO -->
+  <div id="productModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="productModalTitle" style="font-size:18px;">Nuevo producto</h2>
+        <button class="btn btn-sm" type="button" data-close-modal="productModal">✕</button>
+      </div>
+
+      <form id="productForm" class="form-grid">
+        <input type="hidden" id="prodId" />
+
+        <div class="form-field full">
+          <label for="prodName">Nombre *</label>
+          <input id="prodName" class="input-ctrl" type="text" required placeholder="Ej.: Aceite de cocina 1 L" />
+        </div>
+
+        <div class="form-field">
+          <label for="prodCode">Código o SKU (opcional)</label>
+          <input id="prodCode" class="input-ctrl" type="text" placeholder="Ej.: ACE01" />
+        </div>
+
+        <div class="form-field">
+          <label for="prodUnit">Unidad</label>
+          <select id="prodUnit" class="input-ctrl"></select>
+        </div>
+
+        <div class="form-field">
+          <label for="prodCategory">Categoría</label>
+          <select id="prodCategory" class="input-ctrl"></select>
+        </div>
+
+        <div class="form-field">
+          <label for="prodType">¿Qué es?</label>
+          <select id="prodType" class="input-ctrl">
+            <option value="PRODUCT">Lo vendo (producto)</option>
+            <option value="SUPPLY">Es un insumo</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="prodCost">Precio de costo</label>
+          <input id="prodCost" class="input-ctrl" type="number" step="0.01" min="0" value="0" />
+        </div>
+
+        <div class="form-field">
+          <label for="prodRetailPrice">Precio de venta *</label>
+          <input id="prodRetailPrice" class="input-ctrl" type="number" step="0.01" min="0" required value="0" />
+        </div>
+
+        <div class="form-field full">
+          <div class="sub-panel">
+            <label class="check-label">
+              <input id="prodIsStock" type="checkbox" checked />
+              <span>Es un producto con inventario</span>
+            </label>
+            <div id="stockFieldsBox" class="form-grid" style="margin-top:10px;">
+              <div class="form-field">
+                <label for="prodStock">Stock actual</label>
+                <input id="prodStock" class="input-ctrl" type="number" step="any" min="0" value="0" />
+              </div>
+              <div class="form-field">
+                <label for="prodMinStock">Stock mínimo (alerta)</label>
+                <input id="prodMinStock" class="input-ctrl" type="number" step="any" min="0" value="0" />
+              </div>
+              <div class="form-field full">
+                <label class="check-label">
+                  <input id="prodVariableWeight" type="checkbox" />
+                  <span>Venta por peso variable</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-field full">
+          <div class="sub-panel">
+            <label class="check-label">
+              <input id="prodWholesaleEnabled" type="checkbox" />
+              <span>También lo vendo al por mayor</span>
+            </label>
+            <div id="wholesaleFieldsBox" class="form-grid" style="display:none; margin-top:10px;">
+              <div class="form-field">
+                <label for="prodWholesalePrice">Precio al por mayor</label>
+                <input id="prodWholesalePrice" class="input-ctrl" type="number" step="0.01" min="0" />
+              </div>
+              <div class="form-field">
+                <label for="prodMinWholesale">Mayorista desde (cantidad)</label>
+                <input id="prodMinWholesale" class="input-ctrl" type="number" step="any" min="1" value="1" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer form-field full" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <button class="btn" style="width:100%; justify-content:center;" type="button" data-close-modal="productModal">Cancelar</button>
+          <button class="btn btn-primary" style="width:100%; justify-content:center;" type="submit">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL AJUSTE RÁPIDO DE STOCK -->
+  <div id="stockModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-header">
+        <h2 style="font-size:17px;">Ajustar stock</h2>
+        <button class="btn btn-sm" type="button" data-close-modal="stockModal">✕</button>
+      </div>
+      <form id="stockForm" class="form-grid">
+        <input type="hidden" id="stockProdId" />
+        <div class="form-field full">
+          <strong id="stockProdName"></strong>
+        </div>
+        <div class="form-field full">
+          <label for="stockNewValue">Cantidad real en existencia</label>
+          <input id="stockNewValue" class="input-ctrl" type="number" step="any" min="0" required />
+        </div>
+        <div class="form-field full">
+          <label for="stockReason">Motivo (opcional)</label>
+          <input id="stockReason" class="input-ctrl" type="text" placeholder="Ej.: Conteo físico" />
+        </div>
+        <div class="modal-footer form-field full" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <button class="btn" style="width:100%; justify-content:center;" type="button" data-close-modal="stockModal">Cancelar</button>
+          <button class="btn btn-primary" style="width:100%; justify-content:center;" type="submit">Actualizar stock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL NUEVA CATEGORÍA -->
+  <div id="categoryModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:400px;">
+      <div class="modal-header">
+        <h2 style="font-size:17px;">Nueva categoría</h2>
+        <button class="btn btn-sm" type="button" data-close-modal="categoryModal">✕</button>
+      </div>
+      <form id="categoryForm" class="form-grid">
+        <div class="form-field full">
+          <label for="newCategoryName">Nombre de categoría</label>
+          <input id="newCategoryName" class="input-ctrl" type="text" required placeholder="Ej.: Panadería" />
+        </div>
+        <div class="modal-footer form-field full" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <button class="btn" style="width:100%; justify-content:center;" type="button" data-close-modal="categoryModal">Cancelar</button>
+          <button class="btn btn-primary" style="width:100%; justify-content:center;" type="submit">Agregar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../js/layout.js"></script>
+  <script src="../js/sqliteDb.js"></script>
+  <script src="../js/productos.js"></script>
+</body>
+</html>

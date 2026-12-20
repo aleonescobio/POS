@@ -1,0 +1,75 @@
+.module-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 0.35rem;
+    }
+
+    .module-sub {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .edit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      padding: 0.42rem 0.95rem;
+      border-radius: 0.75rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--glass-bg-strong);
+      border: 1px solid rgba(15, 23, 42, 0.22);
+      box-shadow:
+        0 3px 0 rgba(15, 23, 42, 0.22),
+        0 6px 14px -4px rgba(15, 23, 42, 0.28),
+        inset 0 1px 0 var(--glass-edge-top);
+      transform: translateY(0);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+      cursor: pointer;
+    }
+
+    html.dark .edit-btn {
+      border-color: rgba(255, 255, 255, 0.24);
+      box-shadow:
+        0 3px 0 rgba(0, 0, 0, 0.55),
+        0 8px 18px -4px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 var(--glass-edge-top);
+    }
+
+    .edit-btn:hover {
+      transform: translateY(-2px);
+      background: #ffffff;
+      border-color: var(--marca);
+      color: var(--marca);
+      box-shadow:
+        0 5px 0 rgba(37, 99, 166, 0.35),
+        0 12px 22px -6px rgba(37, 99, 166, 0.42),
+        inset 0 1px 0 #ffffff;
+    }
+
+    html.dark .edit-btn:hover {
+      background: #1e293b;
+      border-color: var(--marca);
+      color: var(--marca);
+      box-shadow:
+        0 5px 0 rgba(0, 0, 0, 0.75),
+        0 14px 24px -6px rgba(96, 165, 250, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .edit-btn:active {
+      transform: translateY(2px);
+      box-shadow:
+        0 1px 0 rgba(15, 23, 42, 0.22),
+        0 2px 6px rgba(15, 23, 42, 0.2);
+    }
+
+    .locked-tag {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-style: italic;
+    }

@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cobro POS - Multimonedas</title>
+  <style>
+    :root {
+      --pos-bg: #d8d5ce;
+      --pos-panel: #e6e3dc;
+      --pos-surface: #ffffff;
+      --pos-header-bg: #1f2937;
+      --pos-header-fg: #f9fafb;
+      --pos-border: #8c877d;
+      --pos-border-light: #f3f1ec;
+      --pos-text: #111827;
+      --pos-muted: #4b5563;
+      --pos-accent: #1d4ed8;
+      --pos-pending-bg: #b91c1c;
+      --pos-pending-fg: #ffffff;
+      --pos-change-bg: #e5e7eb;
+      --pos-change-fg: #111827;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: #4b5563;
+      color: var(--pos-text);
+    }
+
+    .demo-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .pos-btn {
+      background: var(--pos-panel);
+      color: var(--pos-text);
+      border-top: 2px solid var(--pos-border-light);
+      border-left: 2px solid var(--pos-border-light);
+      border-right: 2px solid var(--pos-border);
+      border-bottom: 2px solid var(--pos-border);
+      border-radius: 4px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .pos-btn:active {
+      border-top: 2px solid var(--pos-border);
+      border-left: 2px solid var(--pos-border);
+      border-right: 2px solid var(--pos-border-light);
+      border-bottom: 2px solid var(--pos-border-light);
+    }
+
+    .pos-btn.is-active-curr {
+      outline: 2px solid var(--pos-pending-bg);
+      background: #fffbeb;
+    }
+
+    .pos-btn-ok {
+      background: var(--pos-accent);
+      color: #ffffff;
+      border-top: 2px solid #60a5fa;
+      border-left: 2px solid #60a5fa;
+      border-right: 2px solid #1e3a8a;
+      border-bottom: 2px solid #1e3a8a;
+      min-width: 110px;
+      min-height: 52px;
+      font-size: 1.05rem;
+      display: none;
+    }
+
+    .pos-btn-ok.is-visible {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pos-btn-cancel {
+      min-width: 100px;
+      min-height: 52px;
+      font-size: 0.95rem;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Modal */
+    .pos-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 9999;
+    }
+
+    .pos-backdrop.is-open {
+      display: flex;
+    }
+
+    .pos-window {
+      width: 100%;
+      max-width: 760px;
+      max-height: 94vh;
+      overflow-y: auto;
+      background: var(--pos-bg);
+      border: 2px solid var(--pos-border);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .pos-titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--pos-header-bg);
+      color: var(--pos-header-fg);
+      padding: 6px 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .pos-close-x {
+      background: transparent;
+      color: var(--pos-header-fg);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 3px;
+      padding: 2px 8px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .pos-layout {
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      gap: 10px;
+      padding: 10px;
+    }
+
+    @media (max-width: 620px) {
+      .pos-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Columna izquierda: combinaciones sugeridas / denominaciones */
+    .pos-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pos-combo-btn {
+      width: 100%;
+      min-height: 54px;
+      padding: 8px 10px;
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.2;
+      background: var(--pos-panel);
+      color: var(--pos-text);
+      border-top: 2px solid var(--pos-border-light);
+      border-left: 2px solid var(--pos-border-light);
+      border-right: 2px solid var(--pos-border);
+      border-bottom: 2px solid var(--pos-border);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .pos-combo-btn:hover {
+      background: #f3f4f6;
+    }
+
+    .pos-combo-sub {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--pos-muted);
+      margin-top: 2px;
+    }
+
+    /* Columna derecha: moneda, total, grilla, subtotal, pendiente/cambio, acciones */
+    .pos-main {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pos-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pos-input-num {
+      width: 110px;
+      padding: 8px 10px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-align: right;
+      background: var(--pos-surface);
+      border: 2px solid var(--pos-border);
+      border-radius: 2px;
+    }
+
+    .pos-total-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .pos-total-label {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .pos-total-box {
+      min-width: 160px;
+      padding: 8px 12px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      text-align: right;
+      background: var(--pos-surface);
+      border: 2px solid var(--pos-border);
+    }
+
+    /* Tabla de pagos */
+    .pos-grid-wrap {
+      background: var(--pos-surface);
+      border: 2px solid var(--pos-border);
+      min-height: 150px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .pos-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    .pos-table th {
+      background: #2563eb;
+      color: #ffffff;
+      font-weight: 700;
+      padding: 6px 10px;
+      text-align: left;
+      position: sticky;
+      top: 0;
+    }
+
+    .pos-table th.num,
+    .pos-table td.num {
+      text-align: right;
+    }
+
+    .pos-table td {
+      padding: 6px 10px;
+      border-bottom: 1px solid #d1d5db;
+      font-weight: 600;
+    }
+
+    .pos-del-btn {
+      background: transparent;
+      border: none;
+      color: var(--pos-pending-bg);
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    /* Subtotal */
+    .pos-subtotal-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .pos-subtotal-box {
+      min-width: 150px;
+      padding: 6px 10px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      text-align: right;
+      background: var(--pos-surface);
+      border: 2px solid var(--pos-border);
+    }
+
+    /* Bloque inferior: Pendiente / Cambio + Conversión */
+    .pos-balance-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pos-conversion-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .pos-conversion-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pos-conversion-controls select,
+    .pos-conversion-controls input {
+      padding: 5px 8px;
+      border: 1px solid var(--pos-border);
+      background: var(--pos-surface);
+      font-weight: 700;
+      width: 90px;
+    }
+
+    .pos-status-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border: 2px solid var(--pos-border);
+      background: var(--pos-panel);
+    }
+
+    .pos-status-label {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .pos-status-value {
+      min-width: 140px;
+      padding: 6px 10px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      text-align: right;
+      background: var(--pos-pending-bg);
+      color: var(--pos-pending-fg);
+      border: 1px solid #7f1d1d;
+    }
+
+    .pos-status-value.is-change {
+      background: var(--pos-change-bg);
+      color: var(--pos-change-fg);
+      border-color: var(--pos-border);
+    }
+
+    /* Footer de acciones */
+    .pos-footer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 14px;
+      padding-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="demo-toolbar">
+    <button type="button" class="pos-btn" onclick="abrirCobroPOS(3790.50)">
+      Cobrar 3790.50 MN (Sin dinero)
+    </button>
+    <button type="button" class="pos-btn" onclick="abrirCobroPOS(12421)">
+      Cobrar 12421 MN
+    </button>
+  </div>
+
+  <div id="posCobroModal" class="pos-backdrop" role="dialog" aria-modal="true">
+    <div class="pos-window">
+      <div class="pos-titlebar">
+        <span>Cobro de Venta</span>
+        <button type="button" class="pos-close-x" onclick="cerrarCobroPOS()">X</button>
+      </div>
+
+      <div class="pos-layout">
+        <!-- Columna izquierda: 5 combinaciones mas probables para el saldo pendiente -->
+        <div class="pos-sidebar" id="sidebarCombos"></div>
+
+        <!-- Columna derecha -->
+        <div class="pos-main">
+          <div class="pos-top-bar">
+            <input type="number" id="txtMontoEntrega" class="pos-input-num" step="any" min="0" value="0.00"
+                   onkeydown="if(event.key==='Enter'){ event.preventDefault(); agregarEntregaDesdeInput(); }" />
+            <button type="button" class="pos-btn" data-curr="MN" onclick="seleccionarMoneda('MN')">MN</button>
+            <button type="button" class="pos-btn" data-curr="TX" onclick="seleccionarMoneda('TX')">TX</button>
+            <button type="button" class="pos-btn" data-curr="USD" onclick="seleccionarMoneda('USD')">USD</button>
+            <button type="button" class="pos-btn" data-curr="ZELLE" onclick="seleccionarMoneda('ZELLE')">zelle</button>
+            <button type="button" class="pos-btn" onclick="agregarEntregaDesdeInput()">+ Agregar</button>
+          </div>
+
+          <div class="pos-total-row">
+            <span class="pos-total-label">Total a pagar</span>
+            <div class="pos-total-box" id="lblTotalPagar">0.00</div>
+          </div>
+
+          <div class="pos-grid-wrap">
+            <table class="pos-table">
+              <thead>
+                <tr>
+                  <th class="num">Cant</th>
+                  <th>Moneda</th>
+                  <th class="num">Importe</th>
+                  <th style="width: 34px;"></th>
+                </tr>
+              </thead>
+              <tbody id="tbodyPagos"></tbody>
+            </table>
+          </div>
+
+          <div class="pos-subtotal-row">
+            <span class="pos-total-label">Subtotal:</span>
+            <div class="pos-subtotal-box" id="lblSubtotal">0.00</div>
+          </div>
+
+          <div class="pos-balance-row">
+            <div class="pos-conversion-box">
+              <label for="ddlConversion">Conversión</label>
+              <div class="pos-conversion-controls">
+                <select id="ddlConversion" onchange="renderizarConversionExtra()">
+                  <option value="USD">USD</option>
+                  <option value="MN">MN</option>
+                </select>
+                <input type="text" id="txtConversionValor" readonly value="0.00" />
+              </div>
+            </div>
+
+            <div class="pos-status-box">
+              <span class="pos-status-label" id="lblEstadoTitulo">PENDIENTE:</span>
+              <div class="pos-status-value" id="lblEstadoMonto">0.00</div>
+            </div>
+          </div>
+
+          <div class="pos-footer-actions">
+            <button type="button" class="pos-btn pos-btn-cancel" onclick="cerrarCobroPOS()">
+              <span>Cancel</span>
+            </button>
+            <button type="button" id="btnConfirmarVentaPOS" class="pos-btn pos-btn-ok" onclick="confirmarVentaPOS()">
+              Confirmar venta
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Monedas y denominaciones (MN es moneda base = 1; USD = 980)
+    const POS_CURRENCIES = {
+      MN: {
+        label: "MN",
+        rate: 1,
+        denominations: [5000, 2000, 1000, 500, 100, 50, 20, 10, 5, 1]
+      },
+      USD: {
+        label: "USD",
+        rate: 980,
+        denominations: [100, 50, 20, 10, 1]
+      },
+      TX: {
+        label: "TX",
+        rate: 1,
+        denominations: []
+      },
+      ZELLE: {
+        label: "ZELLE",
+        rate: 980,
+        denominations: []
+      }
+    };
+
+    const posState = {
+      totalBase: 0,          // Total de la venta en MN
+      monedaActual: "MN",    // Moneda activa para entregas
+      pagos: []              // { cant, moneda, tasa, importeBase }
+    };
+
+    /**
+     * ENCHUFA AQUÍ TU ALGORITMO EXISTENTE:
+     * Recibe:
+     *  - saldoPendienteMoneda: número > 0 en la moneda actual (ej. 3790.50 o 12421)
+     *  - denominaciones: array de denominaciones de esa moneda (ej. [5000, 2000, ...])
+     *  - moneda: "MN" | "USD" | ...
+     * Debe retornar un array de hasta 5 objetos:
+     *  { etiqueta: "3791 MN", montoEntrega: 3791, detalle: "3790.50 + 0.50" }
+     */
+    window.obtenerTop5Combinaciones = function (saldoPendienteMoneda, denominaciones, moneda) {
+      if (saldoPendienteMoneda <= 0) return [];
+
+      // Sugerencias de respaldo (redondeos al alza y combinaciones de billetes)
+      const baseRedondeo = Math.ceil(saldoPendienteMoneda);
+      const candidatos = [
+        baseRedondeo,
+        Math.ceil(saldoPendienteMoneda / 5) * 5,
+        Math.ceil(saldoPendienteMoneda / 10) * 10,
+        Math.ceil(saldoPendienteMoneda / 100) * 100,
+        Math.ceil(saldoPendienteMoneda / 500) * 500
+      ];
+
+      const unicos = [];
+      const vistos = new Set();
+
+      candidatos.forEach(val => {
+        if (val >= saldoPendienteMoneda && !vistos.has(val) && unicos.length < 5) {
+          vistos.add(val);
+          const cambioEstimado = Math.round((val - saldoPendienteMoneda) * 100) / 100;
+          unicos.push({
+            etiqueta: `${fmt2(val)} ${moneda}`,
+            montoEntrega: val,
+            detalle: cambioEstimado > 0 ? `Cambio: ${fmt2(cambioEstimado)}` : "Exacto"
+          });
+        }
+      });
+
+      return unicos.slice(0, 5);
+    };
+
+    function fmt2(n) {
+      return (Math.round(Number(n || 0) * 100) / 100).toFixed(2);
+    }
+
+    function abrirCobroPOS(totalEnMN) {
+      posState.totalBase = Math.round((Number(totalEnMN) || 0) * 100) / 100;
+      posState.monedaActual = "MN";
+      posState.pagos = [];
+
+      document.getElementById("txtMontoEntrega").value = "0.00";
+      document.getElementById("posCobroModal").classList.add("is-open");
+      actualizarBotonesMoneda();
+      refrescarPantallaPOS();
+    }
+
+    function cerrarCobroPOS() {
+      document.getElementById("posCobroModal").classList.remove("is-open");
+    }
+
+    function seleccionarMoneda(moneda) {
+      if (!POS_CURRENCIES[moneda]) return;
+      posState.monedaActual = moneda;
+      actualizarBotonesMoneda();
+      refrescarPantallaPOS();
+    }
+
+    function actualizarBotonesMoneda() {
+      document.querySelectorAll("[data-curr]").forEach(btn => {
+        btn.classList.toggle("is-active-curr", btn.dataset.curr === posState.monedaActual);
+      });
+    }
+
+    function agregarEntregaDesdeInput() {
+      const input = document.getElementById("txtMontoEntrega");
+      const monto = parseFloat(input.value);
+      if (isNaN(monto) || monto <= 0) return;
+
+      agregarEntrega(monto, posState.monedaActual);
+      input.value = "0.00";
+      input.focus();
+    }
+
+    function agregarEntrega(montoMoneda, moneda) {
+      const cant = Math.round(Number(montoMoneda) * 100) / 100;
+      if (isNaN(cant) || cant <= 0) return;
+
+      const cfg = POS_CURRENCIES[moneda] || POS_CURRENCIES.MN;
+      const tasa = Number(cfg.rate) || 1;
+      const importeBase = Math.round(cant * tasa * 100) / 100;
+
+      posState.pagos.push({
+        cant: cant,
+        moneda: cfg.label,
+        tasa: tasa,
+        importeBase: importeBase
+      });
+
+      refrescarPantallaPOS();
+    }
+
+    function quitarEntrega(index) {
+      posState.pagos.splice(index, 1);
+      refrescarPantallaPOS();
+    }
+
+    function refrescarPantallaPOS() {
+      const subtotalBase = Math.round(
+        posState.pagos.reduce((acc, p) => acc + p.importeBase, 0) * 100
+      ) / 100;
+
+      // saldoBase > 0 => falta pagar
+      // saldoBase < 0 => hay cambio (negativo, igual que la segunda captura)
+      const saldoBase = Math.round((posState.totalBase - subtotalBase) * 100) / 100;
+      const hayCambio = saldoBase < 0;
+
+      document.getElementById("lblTotalPagar").textContent = fmt2(posState.totalBase);
+      document.getElementById("lblSubtotal").textContent = fmt2(subtotalBase);
+
+      const lblTitulo = document.getElementById("lblEstadoTitulo");
+      const lblMonto = document.getElementById("lblEstadoMonto");
+      const btnOk = document.getElementById("btnConfirmarVentaPOS");
+
+      if (hayCambio) {
+        lblTitulo.textContent = "CAMBIO:";
+        lblMonto.textContent = fmt2(saldoBase); // ej. -709.50
+        lblMonto.classList.add("is-change");
+        btnOk.classList.add("is-visible");
+      } else {
+        lblTitulo.textContent = "PENDIENTE:";
+        lblMonto.textContent = fmt2(saldoBase);
+        lblMonto.classList.remove("is-change");
+        btnOk.classList.remove("is-visible");
+      }
+
+      renderizarTablaPagos();
+      renderizarSidebarCombos(saldoBase);
+      renderizarConversionExtra(saldoBase);
+    }
+
+    function renderizarTablaPagos() {
+      const tbody = document.getElementById("tbodyPagos");
+      tbody.innerHTML = "";
+
+      posState.pagos.forEach((p, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="num">${fmt2(p.cant)}</td>
+          <td>${p.moneda}</td>
+          <td class="num">${fmt2(p.importeBase)}</td>
+          <td><button type="button" class="pos-del-btn" title="Eliminar" onclick="quitarEntrega(${idx})">x</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderizarSidebarCombos(saldoBase) {
+      const sidebar = document.getElementById("sidebarCombos");
+      sidebar.innerHTML = "";
+
+      if (saldoBase <= 0) return;
+
+      const cfg = POS_CURRENCIES[posState.monedaActual] || POS_CURRENCIES.MN;
+      const tasa = Number(cfg.rate) || 1;
+      const saldoEnMoneda = saldoBase / tasa;
+
+      const combos = window.obtenerTop5Combinaciones(
+        saldoEnMoneda,
+        cfg.denominations,
+        cfg.label
+      ) || [];
+
+      combos.slice(0, 5).forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pos-combo-btn";
+        btn.innerHTML = `
+          <span>${item.etiqueta}</span>
+          ${item.detalle ? `<span class="pos-combo-sub">${item.detalle}</span>` : ""}
+        `;
+        btn.onclick = () => agregarEntrega(item.montoEntrega, posState.monedaActual);
+        sidebar.appendChild(btn);
+      });
+    }
+
+    function renderizarConversionExtra(saldoBaseActual) {
+      const saldoBase = typeof saldoBaseActual === "number"
+        ? saldoBaseActual
+        : Math.round((posState.totalBase - posState.pagos.reduce((a, b) => a + b.importeBase, 0)) * 100) / 100;
+
+      const monedaDestino = document.getElementById("ddlConversion").value;
+      const cfgDestino = POS_CURRENCIES[monedaDestino] || POS_CURRENCIES.USD;
+      const tasaDestino = Number(cfgDestino.rate) || 1;
+
+      const convertido = saldoBase / tasaDestino;
+      document.getElementById("txtConversionValor").value = fmt2(convertido);
+    }
+
+    function confirmarVentaPOS() {
+      const subtotalBase = Math.round(
+        posState.pagos.reduce((acc, p) => acc + p.importeBase, 0) * 100
+      ) / 100;
+      const saldoBase = Math.round((posState.totalBase - subtotalBase) * 100) / 100;
+
+      if (saldoBase >= 0) return;
+
+      const payloadVenta = {
+        totalBase: posState.totalBase,
+        subtotalBase: subtotalBase,
+        cambioBase: Math.abs(saldoBase),
+        pagos: posState.pagos
+      };
+
+      console.log("Confirmar venta POS:", payloadVenta);
+      alert("Venta confirmada. Cambio: " + fmt2(Math.abs(saldoBase)) + " MN");
+      cerrarCobroPOS();
+    }
+  </script>
+</body>
+</html>
