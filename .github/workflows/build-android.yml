@@ -12,26 +12,31 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # Descargar el proyecto desde GitHub
       - name: Checkout repository
         uses: actions/checkout@v5
 
+      # Configurar Node.js 24
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
+      # Configurar Java 21
       - name: Setup Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
 
+      # Comprobar Android SDK
       - name: Check Android SDK
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME"
           find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f
 
+      # Instalar paquetes Android
       - name: Install Android SDK packages
         run: |
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | sort -V | tail -n 1)
@@ -42,21 +47,24 @@ jobs:
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
+      # Instalar dependencias del proyecto
       - name: Install dependencies
         run: npm ci
 
+      # Sincronizar Capacitor
       - name: Sync Capacitor
         run: npx cap sync android
 
+      # Generar APK
       - name: Build APK
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug
 
+      # Guardar APK como archivo descargable
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: miapp-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
-
 
